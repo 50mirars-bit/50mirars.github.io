@@ -2808,66 +2808,6 @@ a{
 
 
 
-        <!-- =================================================
-             COUPON
-        ================================================= -->
-
-        <div class="coupon-section">
-
-            <div class="coupon-top">
-
-                <div>
-
-                    <h3 class="coupon-heading">
-                        A Little Something Extra
-                    </h3>
-
-                    <p class="coupon-subheading">
-                        Enter your private offer code
-                    </p>
-
-                </div>
-
-
-            <div class="coupon-box">
-
-                <input
-                    type="text"
-                    id="coupon-code"
-                    class="coupon-input"
-                    placeholder="Enter coupon code"
-                    autocomplete="off"
-                    spellcheck="false"
-                >
-
-
-                <button
-                    type="button"
-                    class="apply-coupon-btn"
-                    onclick="applyCoupon()"
-                >
-                    Apply Code
-                </button>
-
-
-                <button
-                    type="button"
-                    class="remove-coupon-btn"
-                    onclick="removeCoupon()"
-                >
-                    Remove
-                </button>
-
-            </div>
-
-
-            <div
-                id="coupon-message"
-                class="coupon-message"
-            ></div>
-
-        </div>
-
     </section>
 
 
@@ -2908,17 +2848,6 @@ a{
         </div>
 
 
-        <div class="summary-line discount-line">
-
-            <span>
-                Private Offer
-            </span>
-
-            <strong id="discount">
-                ₹0
-            </strong>
-
-        </div>
 
 
         <div class="summary-line shipping-line">
@@ -4139,10 +4068,10 @@ function loadSavedCoupon(){
     );
 
 
-    couponCodeInput.value = "";
+    if(couponCodeInput) couponCodeInput.value = "";
 
 
-    couponMessage.innerText = "";
+    if(couponMessage) couponMessage.innerText = "";
 
 
     updateSummary();
@@ -4161,66 +4090,12 @@ function updateSummary(){
         calculateSubtotal();
 
     
-    // AUTOMATICALLY REMOVE INELIGIBLE OR RETIRED COUPONS
-    const activeCoupon =
-        (localStorage.getItem(getCouponStorageKey()) || "")
-            .toUpperCase();
+    // No discounts: clear any previously stored coupon/discount.
+    localStorage.removeItem(getCouponStorageKey());
+    localStorage.removeItem(getDiscountStorageKey());
+    localStorage.removeItem("orderDiscount");
 
-    if (
-        activeCoupon === "FESTIVAL20OFF" &&
-        customerCart.length < 2
-    ) {
-        localStorage.removeItem(getCouponStorageKey());
-        localStorage.removeItem(getDiscountStorageKey());
-
-        if (couponCodeInput) {
-            couponCodeInput.value = "";
-        }
-
-        if (couponMessage) {
-            couponMessage.innerText =
-                "FESTIVAL20OFF was removed because your cart needs at least 2 different products.";
-
-            couponMessage.style.color = "#b63d32";
-        }
-    }
-
-    // Remove any previously stored BIRTH1 coupon
-    if (activeCoupon === "BIRTH1") {
-        localStorage.removeItem(getCouponStorageKey());
-        localStorage.removeItem(getDiscountStorageKey());
-
-        if (couponCodeInput) {
-            couponCodeInput.value = "";
-        }
-
-        if (couponMessage) {
-            couponMessage.innerText =
-                "BIRTH1 is no longer available. Please choose a current offer.";
-
-            couponMessage.style.color = "#b63d32";
-        }
-    }
-
-
-    const savedDiscount =
-        parseFloat(
-
-            localStorage.getItem(
-
-                getDiscountStorageKey()
-
-            )
-
-        ) || 0;
-
-
-    const discount =
-        Math.min(
-            savedDiscount,
-            subtotal
-        );
-
+    const discount = 0;
 
     const total =
         subtotal -
@@ -4238,15 +4113,8 @@ function updateSummary(){
         );
 
 
-    document.getElementById(
-        "discount"
-    ).innerText =
-
-        "₹" +
-
-        discount.toLocaleString(
-            "en-IN"
-        );
+    const discountElement = document.getElementById("discount");
+    if(discountElement) discountElement.innerText = "₹0";
 
 
     document.getElementById(
@@ -5172,111 +5040,17 @@ function(
 
 
 window.applyCoupon = function () {
-    const code = couponCodeInput.value.trim().toUpperCase();
-    const subtotal = calculateSubtotal();
-
-    if (subtotal <= 0 || customerCart.length === 0) {
-        couponMessage.innerText = "Your collection is empty.";
-        couponMessage.style.color = "#b63d32";
-        return;
-    }
-
-    if (!code) {
-        couponMessage.innerText = "Please enter a coupon code.";
-        couponMessage.style.color = "#b63d32";
-        return;
-    }
-
-    let discount = 0;
-
-    // 10OFF10: 10% off all products
-    if (code === "10OFF10") {
-        discount = subtotal * 0.10;
-    }
-
-    // FESTIVAL20OFF: 20% off when 2+ different products are in the cart
-    else if (code === "FESTIVAL20OFF") {
-        if (customerCart.length < 2) {
-            localStorage.removeItem(getDiscountStorageKey());
-            localStorage.removeItem(getCouponStorageKey());
-
-            couponMessage.innerText =
-                "FESTIVAL20OFF requires at least 2 different products in your cart.";
-
-            couponMessage.style.color = "#b63d32";
-            updateSummary();
-            return;
-        }
-
-        discount = subtotal * 0.20;
-    }
-
-    // BIRTH1 and all other unrecognised codes are no longer accepted
-    else {
-        localStorage.removeItem(getDiscountStorageKey());
-        localStorage.removeItem(getCouponStorageKey());
-
-        couponMessage.innerText =
-            code === "BIRTH1"
-                ? "BIRTH1 has expired. Please use an available festival offer."
-                : "Invalid coupon code. Please check and try again.";
-
-        couponMessage.style.color = "#b63d32";
-        updateSummary();
-        return;
-    }
-
-    // Save the selected coupon and its discount
-    localStorage.setItem(
-        getDiscountStorageKey(),
-        String(discount)
-    );
-
-    localStorage.setItem(
-        getCouponStorageKey(),
-        code
-    );
-
+    localStorage.removeItem(getCouponStorageKey());
+    localStorage.removeItem(getDiscountStorageKey());
+    localStorage.removeItem("orderDiscount");
     updateSummary();
-
-    couponMessage.innerText =
-        code + " applied successfully! You saved ₹" +
-        discount.toLocaleString("en-IN");
-
-    couponMessage.style.color = "#8e6c28";
 };
 
-/* =========================================================
-   REMOVE COUPON
-========================================================= */
-
-window.removeCoupon =
-
-function(){
-
-    localStorage.removeItem(
-        getDiscountStorageKey()
-    );
-
-
-    localStorage.removeItem(
-        getCouponStorageKey()
-    );
-
-
-    couponCodeInput.value = "";
-
-
-    couponMessage.innerText =
-        "Coupon removed.";
-
-
-    couponMessage.style.color =
-        "#777";
-
-
+window.removeCoupon = function(){
+    localStorage.removeItem(getCouponStorageKey());
+    localStorage.removeItem(getDiscountStorageKey());
+    localStorage.removeItem("orderDiscount");
     updateSummary();
-
 };
 
 
@@ -5383,7 +5157,7 @@ function(){
    ENTER KEY FOR COUPON
 ========================================================= */
 
-couponCodeInput.addEventListener(
+if(couponCodeInput) couponCodeInput.addEventListener(
 
     "keydown",
 

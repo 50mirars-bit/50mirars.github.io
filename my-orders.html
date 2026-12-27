@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#f4f0e8">
 <meta name="description" content="Manage and track your 50 Mirars orders.">
 <title>My Orders | 50 Mirars</title>
-<link rel="icon" href="logo.png">
+<link rel="icon" href="logo.jpeg">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -827,9 +827,9 @@ const visibleCount = document.getElementById("visibleCount");
 let allOrders = [];
 
 const productImages = {
-  "Richard Mille RM 50-03": "Richard Mille RM 50-03.jpg",
-  "Rolex Pheonix Watch": "Rolex Pheonix Watch.jpg",
-  "Tissot T-Race Chronograph Watch": "Tissot T-Race Chronograph Watch.jpg"
+  "Richard Mille RM 50-03": "Richard Mille RM 50-03.mp4",
+  "Rolex Pheonix Watch": "Rolex Pheonix Watch.mp4",
+  "Tissot T-Race Chronograph Watch": "Tissot T-Race Chronograph Watch.jpeg"
 };
 
 function getProductImage(productName) {
@@ -937,10 +937,9 @@ function renderOrder(order) {
     <div class="order-inner">
       <div class="order-header">
         <div class="product-area">
-          <img class="product-image"
-            src="${escapeHTML(image)}"
-            alt="${escapeHTML(productName)}"
-            loading="lazy">
+          ${/\.(mp4|mov)$/i.test(image)
+            ? `<video class="product-image" src="${escapeHTML(image)}" muted playsinline preload="metadata" aria-label="${escapeHTML(productName)}"></video>`
+            : `<img class="product-image" src="${escapeHTML(image)}" alt="${escapeHTML(productName)}" loading="lazy">`}
           <div class="product-copy">
             <div class="product-kicker">50 Mirars · Order Collection</div>
             <h3 class="product-title">${escapeHTML(productName)}</h3>

@@ -1002,18 +1002,6 @@ header{
 
         </div>
 
-        <div class="summary-row">
-
-            <span>Discount</span>
-
-            <strong
-                id="discount"
-                style="color:#0a8f52;"
-            >
-                ₹0
-            </strong>
-
-        </div>
 
         <div class="summary-row">
 
@@ -1354,12 +1342,8 @@ function loadYourOrder(){
         ) || 0;
 
 
-    let discount =
-        parseFloat(
-            localStorage.getItem(
-                "orderDiscount"
-            )
-        ) || 0;
+    let discount = 0;
+    localStorage.removeItem("orderDiscount");
 
 
     let total =
@@ -1457,9 +1441,7 @@ function loadYourOrder(){
         subtotal.toLocaleString("en-IN");
 
 
-    discountElement.innerText =
-        "₹" +
-        discount.toLocaleString("en-IN");
+    if(discountElement) discountElement.innerText = "₹0";
 
 
     totalElement.innerText =

@@ -1229,17 +1229,6 @@
         </div>
 
 
-        <div class="summary-line discount">
-
-            <span>
-                Discount
-            </span>
-
-            <span id="discount">
-                ₹0
-            </span>
-
-        </div>
 
 
         <div class="summary-line">
@@ -1783,29 +1772,8 @@ function loadOrder() {
     }
 
 
-    let discount =
-        parseFloat(
-            localStorage.getItem(
-                "orderDiscount"
-            )
-        );
-
-
-    if (
-        !Number.isFinite(discount) ||
-        discount < 0
-    ) {
-
-        discount = 0;
-
-    }
-
-
-    discount =
-        Math.min(
-            discount,
-            subtotal
-        );
+    let discount = 0;
+    localStorage.removeItem("orderDiscount");
 
 
     setSummary(
@@ -1841,13 +1809,8 @@ function setSummary(
         );
 
 
-    document.getElementById(
-        "discount"
-    ).innerText =
-        "₹" +
-        discount.toLocaleString(
-            "en-IN"
-        );
+    const discountElement = document.getElementById("discount");
+    if(discountElement) discountElement.innerText = "₹0";
 
 
     document.getElementById(
@@ -2294,28 +2257,8 @@ async function submitPayment() {
     }
 
 
-    let discount =
-        parseFloat(
-            localStorage.getItem(
-                "orderDiscount"
-            )
-        );
-
-
-    if (
-        !Number.isFinite(discount)
-    ) {
-
-        discount = 0;
-
-    }
-
-
-    discount =
-        Math.min(
-            discount,
-            subtotal
-        );
+    let discount = 0;
+    localStorage.removeItem("orderDiscount");
 
 
     const total =
