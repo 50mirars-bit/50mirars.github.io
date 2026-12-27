@@ -3809,6 +3809,23 @@ video{background:#ece5d8}
  .hero-image{width:100%!important;opacity:.55}
  .hero-content{position:relative;z-index:2}
 }
+</style><!-- mirars-fix6 --><style>
+/* Fix6: bright recognisable imagery, contrast, overlap — old layout kept */
+html{scroll-padding-top:120px}
+.top-header,header.site-header,.gallery-header{ z-index:1000!important; }
+.top-header{background:rgba(10,10,10,.94)!important}
+.hero-bg img,.hero-image img{opacity:1!important;filter:brightness(1.05) contrast(1.02)!important;object-fit:cover!important}
+.hero::after{background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 45%,rgba(0,0,0,.38) 100%)!important;pointer-events:none}
+.collection-card img,.luxury-card img,.editorial-card img,.royal-image img{opacity:1!important;filter:brightness(1.08)!important;object-fit:cover!important}
+video{object-fit:cover;background:#ece5d8}
+.mirars-search-icon{position:static!important;flex:0 0 auto}
+@media(max-width:768px){
+ .search-box{display:none!important}
+ .mirars-home-search{display:inline-flex!important}
+ .top-header{height:72px!important}
+ .hero-content h1{color:#fff!important;text-shadow:0 2px 24px rgba(0,0,0,.55)}
+ .hero-content p{color:#f3ead8!important;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+}
 </style></head>
 
 <body>
@@ -3878,6 +3895,7 @@ placeholder="Search Products...">
 
 </div>
 
+<a href="search.html" class="icon-btn mirars-home-search" aria-label="Search products" style="display:none;align-items:center;justify-content:center"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="16.65" y1="16.65" x2="21" y2="21"></line></svg></a>
 <a href="profile.html" class="icon-btn" aria-label="Profile">
 
 <svg viewBox="0 0 24 24">
@@ -3917,7 +3935,7 @@ placeholder="Search Products...">
 
 <div class="hero-bg">
 
-<img fetchpriority="high" src="hero-main.webp" alt="50 Mirars Luxury Collection">
+<img fetchpriority="high" src="care-watch.webp" style="opacity:1!important;filter:brightness(1.05)!important;object-fit:cover" alt="50 Mirars Luxury Collection">
 
 </div>
 
@@ -4064,7 +4082,7 @@ and the confidence it quietly leaves behind.
         <article class="new-arrival-card">
             <a class="new-arrival-media" href="product-details.html?id=157" aria-label="View Hublot Classic Fusion Aerofusion">
                 <span class="new-arrival-tag">WATCH</span>
-                <video muted autoplay loop playsinline preload="metadata" aria-label="Hublot Classic Fusion Aerofusion"><source src="Hublot Clasic Fusion Aerofusion.mp4" type="video/mp4"></video>
+                <video muted autoplay loop playsinline aria-label="Hublot Classic Fusion Aerofusion" poster="Hublot Clasic Fusion Aerofusion.jpeg" preload="metadata"><source src="Hublot Clasic Fusion Aerofusion.mp4" type="video/mp4"></video>
             </a>
             <div class="new-arrival-info">
                 <span class="new-arrival-brand">Hublot</span>
@@ -4076,7 +4094,7 @@ and the confidence it quietly leaves behind.
         <article class="new-arrival-card">
             <a class="new-arrival-media" href="product-details.html?id=158" aria-label="View Longines Conquest V.H.P.">
                 <span class="new-arrival-tag">WATCH</span>
-                <video muted autoplay loop playsinline preload="metadata" aria-label="Longines Conquest V.H.P."><source src="Longiness Conquest V.H.P..mp4" type="video/mp4"></video>
+                <video muted autoplay loop playsinline aria-label="Longines Conquest V.H.P." poster="luxury watches.webp" preload="metadata"><source src="Longiness Conquest V.H.P..mp4" type="video/mp4"></video>
             </a>
             <div class="new-arrival-info">
                 <span class="new-arrival-brand">Longines</span>
@@ -4088,7 +4106,7 @@ and the confidence it quietly leaves behind.
         <article class="new-arrival-card">
             <a class="new-arrival-media" href="product-details.html?id=159" aria-label="View Montblanc Star Legacy Nicolas Rieussec">
                 <span class="new-arrival-tag">WATCH</span>
-                <video muted autoplay loop playsinline preload="metadata" aria-label="Montblanc Star Legacy Nicolas Rieussec"><source src="Montblanc Star Legacy Nicolas Rieussec.mp4"></video>
+                <video muted autoplay loop playsinline aria-label="Montblanc Star Legacy Nicolas Rieussec" poster="luxury watches.webp" preload="metadata"><source src="Montblanc Star Legacy Nicolas Rieussec.mp4"></video>
             </a>
             <div class="new-arrival-info">
                 <span class="new-arrival-brand">Montblanc Star</span>
@@ -4100,7 +4118,7 @@ and the confidence it quietly leaves behind.
         <article class="new-arrival-card">
             <a class="new-arrival-media" href="product-details.html?id=160" aria-label="View Omega Seamaster Planet Ocean Worldtimer">
                 <span class="new-arrival-tag">WATCH</span>
-                <video muted autoplay loop playsinline preload="metadata" aria-label="Omega Seamaster Planet Ocean Worldtimer"><source src="Omega Seamaster Planet Ocean Worldtimer.mp4" type="video/mp4"></video>
+                <video muted autoplay loop playsinline aria-label="Omega Seamaster Planet Ocean Worldtimer" poster="luxury watches.webp" preload="metadata"><source src="Omega Seamaster Planet Ocean Worldtimer.mp4" type="video/mp4"></video>
             </a>
             <div class="new-arrival-info">
                 <span class="new-arrival-brand">Omega</span>
@@ -4187,7 +4205,7 @@ eyewear, collector editions and editorial favorites.
 
 <a href="watches.html" class="luxury-card">
 
-<img src="royal-watch.webp" alt="Luxury Watches">
+<img src="luxury watches.webp" style="opacity:1!important;filter:brightness(1.08)!important;object-fit:cover" alt="Luxury Watches">
 
 <div class="luxury-content">
 
@@ -4216,7 +4234,7 @@ Explore Collection <span>→</span>
 
 <a href="sunglasses.html" class="luxury-card">
 
-<img src="royal-sunglasses.webp" alt="Luxury Sunglasses">
+<img src="care-sunglasses.webp" style="opacity:1!important;filter:brightness(1.05)!important;object-fit:cover" alt="Luxury Sunglasses">
 
 <div class="luxury-content">
 
@@ -4427,7 +4445,7 @@ Open the Journal →
 
 <a href="journal/rolex-daytona.html" class="editorial-card">
 
-<img src="journal-card1.webp" alt="Rolex Daytona">
+<img src="hero-detail.webp" style="opacity:1!important;filter:brightness(1.1)!important;object-fit:cover" alt="Rolex Daytona">
 
 <div class="editorial-info">
 
@@ -4471,7 +4489,7 @@ Read Story <span>→</span>
 
 <a href="journal/omega-speedmaster.html" class="editorial-card">
 
-<img src="journal-card3.webp" alt="Omega Speedmaster">
+<img src="watch accessories.webp" style="opacity:1!important;filter:brightness(1.05)!important;object-fit:cover" alt="Omega Speedmaster">
 
 <div class="editorial-info">
 
@@ -5391,7 +5409,7 @@ document.querySelectorAll('video[controls]').forEach(function(v){if(!v.hasAttrib
  // Hero images eager
  document.querySelectorAll('.hero-bg img,.hero-image img,.journal-hero img,.care-hero img').forEach(function(i){i.loading='eager';i.setAttribute('fetchpriority','high');i.removeAttribute('data-src');});
  // Search icon in original headers (no nav pill)
- if(!document.getElementById('searchInput')&&!/search\.html$/.test(location.pathname)){
+ if(!document.getElementById('searchInput')&&!/search\.html$/.test(location.pathname)&&!/cart\.html$/.test(location.pathname)){
   var prefix=/\/journal\//.test(location.pathname)?'../':'';
   var host=document.querySelector('.gallery-top-right,.header-container,.site-header,.header-right');
   if(host&&!host.querySelector('.mirars-search-icon')){

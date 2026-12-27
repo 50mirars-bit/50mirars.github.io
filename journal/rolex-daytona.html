@@ -2579,6 +2579,23 @@ video{background:#ece5d8}
  .hero-image{width:100%!important;opacity:.55}
  .hero-content{position:relative;z-index:2}
 }
+</style><!-- mirars-fix6 --><style>
+/* Fix6: bright recognisable imagery, contrast, overlap — old layout kept */
+html{scroll-padding-top:120px}
+.top-header,header.site-header,.gallery-header{ z-index:1000!important; }
+.top-header{background:rgba(10,10,10,.94)!important}
+.hero-bg img,.hero-image img{opacity:1!important;filter:brightness(1.05) contrast(1.02)!important;object-fit:cover!important}
+.hero::after{background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 45%,rgba(0,0,0,.38) 100%)!important;pointer-events:none}
+.collection-card img,.luxury-card img,.editorial-card img,.royal-image img{opacity:1!important;filter:brightness(1.08)!important;object-fit:cover!important}
+video{object-fit:cover;background:#ece5d8}
+.mirars-search-icon{position:static!important;flex:0 0 auto}
+@media(max-width:768px){
+ .search-box{display:none!important}
+ .mirars-home-search{display:inline-flex!important}
+ .top-header{height:72px!important}
+ .hero-content h1{color:#fff!important;text-shadow:0 2px 24px rgba(0,0,0,.55)}
+ .hero-content p{color:#f3ead8!important;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+}
 </style></head>
 
 <body class="loading">
@@ -3763,7 +3780,7 @@ document.querySelectorAll('video[controls]').forEach(function(v){if(!v.hasAttrib
  // Hero images eager
  document.querySelectorAll('.hero-bg img,.hero-image img,.journal-hero img,.care-hero img').forEach(function(i){i.loading='eager';i.setAttribute('fetchpriority','high');i.removeAttribute('data-src');});
  // Search icon in original headers (no nav pill)
- if(!document.getElementById('searchInput')&&!/search\.html$/.test(location.pathname)){
+ if(!document.getElementById('searchInput')&&!/search\.html$/.test(location.pathname)&&!/cart\.html$/.test(location.pathname)){
   var prefix=/\/journal\//.test(location.pathname)?'../':'';
   var host=document.querySelector('.gallery-top-right,.header-container,.site-header,.header-right');
   if(host&&!host.querySelector('.mirars-search-icon')){
