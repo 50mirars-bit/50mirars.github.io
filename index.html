@@ -3826,6 +3826,35 @@ video{object-fit:cover;background:#ece5d8}
  .hero-content h1{color:#fff!important;text-shadow:0 2px 24px rgba(0,0,0,.55)}
  .hero-content p{color:#f3ead8!important;text-shadow:0 1px 12px rgba(0,0,0,.6)}
 }
+</style><!-- mirars-fix7 --><style>
+/* Fix7: kill black overlays/fades, plain visible imagery, old look kept */
+img{opacity:1!important;visibility:visible!important;transition:none!important}
+.reveal,[data-reveal],.fade-up,.fade-in,section{opacity:1!important;transform:none!important;visibility:visible!important}
+.loader,#luxury-loader,.cursor-glow{display:none!important}
+.hero::before,.hero::after,.hero-bg::after,.limited-spotlight::after,.couple-campaign::after,.cta::after,.main-feature-image::after,.spotlight-card::after,.royal-image::after{background:transparent!important;pointer-events:none!important;z-index:0!important}
+.hero,.hero-bg,.luxury-card,.editorial-card,.journal-hero,.care-hero{background-color:#ece5d8!important}
+.hero-bg img,.hero-image img,.luxury-card img,.editorial-card img,.royal-image img,.collection-card img,.care-box img,.journal-hero img,.care-hero img{opacity:1!important;visibility:visible!important;filter:none!important;mix-blend-mode:normal!important;object-fit:cover!important}
+.luxury-card::before{background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.45))!important;pointer-events:none!important;z-index:1!important}
+.luxury-card img{z-index:0!important}.luxury-content{z-index:2!important}
+.hero-content,.journal-hero .hero-content,.care-hero .hero-content{position:relative!important;z-index:3!important}
+.header-logo{flex:0 0 auto!important;min-width:0!important}
+.header-logo img{width:auto!important;max-width:72px!important;object-fit:contain!important}
+.header-brand{min-width:0!important;overflow:hidden}
+.header-brand h1{white-space:nowrap!important}
+.about-header,.terms-header,.privacy-header,.faq-header{background:#0b0b0b!important}
+.about-header h1,.terms-header h1,.privacy-header h1,.faq-header h1{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}
+.about-header h1 span,.terms-header h1 span,.privacy-header h1 span,.faq-header h1 span{color:#e8c877!important;-webkit-text-fill-color:#e8c877!important;background:none!important}
+.about-section,.terms-section,.privacy-section,.faq-section{background:#faf7f0!important}
+.about-section h2,.terms-section h2,.privacy-section h2,.faq-section h2,.about-section h3,.terms-section h3,.privacy-section h3{color:#6d520f!important;background:none!important;-webkit-text-fill-color:#6d520f!important}
+.about-section p,.about-section li,.terms-section p,.terms-section li,.privacy-section p,.privacy-section li,.faq-answer,.faq-answer p{color:#2b2b2b!important}
+@media(max-width:768px){
+ .top-header{padding:0 14px!important;gap:8px!important}
+ .header-logo img{height:38px!important;max-width:56px!important}
+ .header-brand h1{font-size:17px!important;letter-spacing:1.5px!important}
+ .header-brand span{font-size:6.5px!important;letter-spacing:1.6px!important}
+ .hero-content h1{color:#fff!important;text-shadow:0 2px 24px rgba(0,0,0,.65)!important}
+ .hero-content p{color:#fff!important;text-shadow:0 1px 14px rgba(0,0,0,.7)!important}
+}
 </style></head>
 
 <body>
@@ -3931,11 +3960,11 @@ placeholder="Search Products...">
      CINEMATIC HERO
 ========================================================= -->
 
-<section class="hero">
+<section class="hero" style="background-image:url('care-watch.webp');background-size:cover;background-position:center">
 
 <div class="hero-bg">
 
-<img fetchpriority="high" src="care-watch.webp" style="opacity:1!important;filter:brightness(1.05)!important;object-fit:cover" alt="50 Mirars Luxury Collection">
+<img class="loaded" fetchpriority="high" loading="eager" src="care-watch.webp" style="position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:1!important;visibility:visible!important;filter:none!important;object-fit:cover!important;z-index:0!important" alt="50 Mirars Luxury Collection">
 
 </div>
 
@@ -4043,7 +4072,7 @@ becomes part of everyday life.
 
 <div class="royal-image">
 
-<img src="hero-detail.webp" alt="Luxury Editorial Watch">
+<img class="loaded" loading="eager" src="hero-detail.webp" style="width:100%!important;opacity:1!important;visibility:visible!important;filter:none!important;object-fit:cover!important" alt="Luxury Editorial Watch">
 
 <div class="quote-chip">
 
@@ -4094,7 +4123,7 @@ and the confidence it quietly leaves behind.
         <article class="new-arrival-card">
             <a class="new-arrival-media" href="product-details.html?id=158" aria-label="View Longines Conquest V.H.P.">
                 <span class="new-arrival-tag">WATCH</span>
-                <video muted autoplay loop playsinline aria-label="Longines Conquest V.H.P." poster="luxury watches.webp" preload="metadata"><source src="Longiness Conquest V.H.P..mp4" type="video/mp4"></video>
+                <video muted autoplay loop playsinline aria-label="Longines Conquest V.H.P." poster="care-watch.webp" preload="metadata"><source src="Longiness Conquest V.H.P..mp4" type="video/mp4"></video>
             </a>
             <div class="new-arrival-info">
                 <span class="new-arrival-brand">Longines</span>
@@ -4106,7 +4135,7 @@ and the confidence it quietly leaves behind.
         <article class="new-arrival-card">
             <a class="new-arrival-media" href="product-details.html?id=159" aria-label="View Montblanc Star Legacy Nicolas Rieussec">
                 <span class="new-arrival-tag">WATCH</span>
-                <video muted autoplay loop playsinline aria-label="Montblanc Star Legacy Nicolas Rieussec" poster="luxury watches.webp" preload="metadata"><source src="Montblanc Star Legacy Nicolas Rieussec.mp4"></video>
+                <video muted autoplay loop playsinline aria-label="Montblanc Star Legacy Nicolas Rieussec" poster="care-watch.webp" preload="metadata"><source src="Montblanc Star Legacy Nicolas Rieussec.mp4"></video>
             </a>
             <div class="new-arrival-info">
                 <span class="new-arrival-brand">Montblanc Star</span>
@@ -4118,7 +4147,7 @@ and the confidence it quietly leaves behind.
         <article class="new-arrival-card">
             <a class="new-arrival-media" href="product-details.html?id=160" aria-label="View Omega Seamaster Planet Ocean Worldtimer">
                 <span class="new-arrival-tag">WATCH</span>
-                <video muted autoplay loop playsinline aria-label="Omega Seamaster Planet Ocean Worldtimer" poster="luxury watches.webp" preload="metadata"><source src="Omega Seamaster Planet Ocean Worldtimer.mp4" type="video/mp4"></video>
+                <video muted autoplay loop playsinline aria-label="Omega Seamaster Planet Ocean Worldtimer" poster="care-watch.webp" preload="metadata"><source src="Omega Seamaster Planet Ocean Worldtimer.mp4" type="video/mp4"></video>
             </a>
             <div class="new-arrival-info">
                 <span class="new-arrival-brand">Omega</span>
@@ -4205,7 +4234,7 @@ eyewear, collector editions and editorial favorites.
 
 <a href="watches.html" class="luxury-card">
 
-<img src="luxury watches.webp" style="opacity:1!important;filter:brightness(1.08)!important;object-fit:cover" alt="Luxury Watches">
+<img class="loaded" loading="eager" src="luxury watches.webp" style="position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:1!important;visibility:visible!important;filter:none!important;object-fit:cover!important;z-index:0!important" alt="Luxury Watches">
 
 <div class="luxury-content">
 
@@ -4234,7 +4263,7 @@ Explore Collection <span>→</span>
 
 <a href="sunglasses.html" class="luxury-card">
 
-<img src="care-sunglasses.webp" style="opacity:1!important;filter:brightness(1.05)!important;object-fit:cover" alt="Luxury Sunglasses">
+<img class="loaded" loading="eager" src="care-sunglasses.webp" style="position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:1!important;visibility:visible!important;filter:none!important;object-fit:cover!important;z-index:0!important" alt="Luxury Sunglasses">
 
 <div class="luxury-content">
 
@@ -4263,7 +4292,7 @@ Explore Collection <span>→</span>
 
 <a href="couple-watches.html" class="luxury-card large">
 
-<img src="royal-couple.webp" alt="Couple Watches">
+<img class="loaded" loading="eager" src="royal-couple.webp" style="position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:1!important;visibility:visible!important;filter:none!important;object-fit:cover!important;z-index:0!important" alt="Couple Watches">
 
 <div class="luxury-content">
 
@@ -4445,7 +4474,7 @@ Open the Journal →
 
 <a href="journal/rolex-daytona.html" class="editorial-card">
 
-<img src="hero-detail.webp" style="opacity:1!important;filter:brightness(1.1)!important;object-fit:cover" alt="Rolex Daytona">
+<img class="loaded" loading="eager" src="hero-detail.webp" style="width:100%!important;opacity:1!important;visibility:visible!important;filter:none!important;object-fit:cover!important" >
 
 <div class="editorial-info">
 
@@ -4467,7 +4496,7 @@ Read Story <span>→</span>
 
 <a href="journal/cartier-santos.html" class="editorial-card">
 
-<img src="journal-card2.webp" alt="Cartier Santos">
+<img class="loaded" loading="eager" src="journal-card2.webp" style="width:100%!important;opacity:1!important;visibility:visible!important;filter:none!important;object-fit:cover!important" alt="Cartier Santos">
 
 <div class="editorial-info">
 
@@ -4489,7 +4518,7 @@ Read Story <span>→</span>
 
 <a href="journal/omega-speedmaster.html" class="editorial-card">
 
-<img src="watch accessories.webp" style="opacity:1!important;filter:brightness(1.05)!important;object-fit:cover" alt="Omega Speedmaster">
+<img class="loaded" loading="eager" src="watch accessories.webp" style="width:100%!important;opacity:1!important;visibility:visible!important;filter:none!important;object-fit:cover!important" >
 
 <div class="editorial-info">
 
@@ -4932,6 +4961,7 @@ luxury.
                 <a href="faq.html">FAQ</a>
 
                 <a href="delivery.html">Delivery</a>
+                <a href="care-guide.html">Care Guide</a>
 
             </div>
 
@@ -5310,7 +5340,7 @@ window.addEventListener("scroll",()=>{
 
 const y=window.scrollY*.25;
 
-hero.style.transform=`translateY(${y}px) scale(1.05)`;
+/* fix7 parallax disabled: hero image must stay put */
 
 });
 
