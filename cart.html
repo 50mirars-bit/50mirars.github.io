@@ -16,7 +16,7 @@
 
 <meta
     name="viewport"
-    content="width=1000"
+    content="width=device-width, initial-scale=1"
 >
 
 <meta
@@ -2631,7 +2631,25 @@ a{
 
 </style>
 
-</head>
+<!-- mirars-fix-style --><style>
+.mirars-nav{position:sticky;top:0;z-index:9999;display:flex;gap:4px;overflow-x:auto;white-space:nowrap;background:#111;border-bottom:1px solid rgba(201,162,77,.55);padding:10px 12px;scrollbar-width:none}
+.mirars-nav::-webkit-scrollbar{display:none}
+.mirars-nav a{color:#e8d5a8;text-decoration:none;font:600 13px Arial,Helvetica,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px}
+.mirars-nav a:hover,.mirars-nav a:focus{color:#111;background:#c9a24d}
+html,body{overflow-x:hidden;max-width:100%}
+img,video{max-width:100%}
+video{background:#ece5d8}
+.hero-bg img,.limited-bg img,.couple-bg img,.cta-bg img{filter:brightness(.88)!important}
+.hero::after{background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,.05) 35%,rgba(0,0,0,.38) 100%)!important}
+@media(max-width:768px){
+ h1,h2{overflow-wrap:break-word;hyphens:auto}
+ .faq-header h1,.terms-header h1,.about-header h1,.privacy-header h1{font-size:clamp(34px,10vw,52px)!important;line-height:1.12!important;letter-spacing:0!important}
+ .faq-item.active .faq-question{color:#fff!important;background:transparent!important}
+ .faq-question span:first-child{color:inherit!important;flex:1;min-width:0}
+ .hero-image{width:100%!important;opacity:.5}
+ .hero::before{background:linear-gradient(90deg,rgba(250,249,246,.92),rgba(250,249,246,.55))!important}
+}
+</style></head>
 
 
 <body>
@@ -5310,5 +5328,12 @@ onAuthStateChanged(
   data-chatbot-id="bbfc5086-608b-4ba9-a8e1-c1b647ddb18f"
   defer
 ></script>
-</body>
+<!-- mirars-video-poster --><script>
+document.querySelectorAll('video').forEach(function(v){
+  v.preload='metadata';
+  function showFrame(){ if(v.paused && v.readyState>=1 && v.currentTime<0.1 && isFinite(v.duration) && v.duration>0){ try{ v.currentTime=Math.min(0.5,v.duration/2); }catch(e){} } }
+  v.addEventListener('loadedmetadata',showFrame,{once:true});
+  if(v.readyState>=1) showFrame();
+});
+</script></body>
 </html>
