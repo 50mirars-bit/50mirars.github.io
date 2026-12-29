@@ -2739,7 +2739,7 @@ document.querySelectorAll('video[controls]').forEach(function(v){if(!v.hasAttrib
 <script type="module">
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyD5oZFRZUDnmb2d1_juGTeWAbQcy3gcyjc",
   authDomain: "mirars-project.firebaseapp.com",
@@ -2757,7 +2757,10 @@ window.markCouponUsed=async function(code,orderId){
   const u=currentUser||await authReady;
   if(!u||!code)return false;
   try{
-    await updateDoc(doc(db,"customers",u.uid,"coupons",code),{status:"used",usedAt:serverTimestamp(),usedAtMs:Date.now(),orderId:orderId||null});
+    const ref=doc(db,"customers",u.uid);
+    const snap=await getDoc(ref);
+    if(!snap.exists()||snap.data().couponCode!==code)return false;
+    await updateDoc(ref,{couponStatus:"used",couponUsedAtMs:Date.now(),couponOrderId:orderId||null});
     localStorage.removeItem("appliedCouponCode");localStorage.removeItem("appliedCouponType");localStorage.removeItem("appliedCouponLabel");
     return true;
   }catch(e){console.error("Coupon mark-used failed",e);return false;}
