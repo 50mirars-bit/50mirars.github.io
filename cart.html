@@ -5340,7 +5340,43 @@ couponCodeInput.addEventListener(
    AUTH STATE
 ========================================================= */
 
-getRedirectResult(auth).catch(function(){});
+/* Sign-in itself starts on Profile/Coupons (popup in real Safari/Chrome,
+   redirect only in in-app webviews). If a redirect returns here still
+   signed out, say so visibly with the error code instead of silently
+   showing guest state. */
+let redirectDiagnostic = "";
+
+function showRedirectDiagnostic(){
+    if(redirectDiagnostic && !currentUser && accountStatus){
+        accountStatus.innerHTML +=
+            "<br><span style='color:#b63d32;font-size:12px'>" +
+            redirectDiagnostic +
+            "</span>";
+    }
+}
+
+getRedirectResult(auth)
+    .then(function(result){
+        let pending = false;
+        try { pending = sessionStorage.getItem("50m-signin-pending") === "1"; } catch(_){}
+        if(result && result.user){
+            try { sessionStorage.removeItem("50m-signin-pending"); } catch(_){}
+        } else if(pending && !auth.currentUser){
+            try { sessionStorage.removeItem("50m-signin-pending"); } catch(_){}
+            redirectDiagnostic =
+                "Sign-in did not complete in this browser (auth/redirect-no-user). " +
+                "Please tap Sign in with Google and try again.";
+            showRedirectDiagnostic();
+        }
+    })
+    .catch(function(error){
+        try { sessionStorage.removeItem("50m-signin-pending"); } catch(_){}
+        redirectDiagnostic =
+            "Sign-in did not complete" +
+            (error && error.code ? " (" + error.code + ")" : "") +
+            ". Please tap Sign in with Google and try again.";
+        showRedirectDiagnostic();
+    });
 
 onAuthStateChanged(
 
@@ -5433,6 +5469,8 @@ onAuthStateChanged(
                 "Sign in with Google" +
 
                 "</a> to save your collection to your account.";
+
+            showRedirectDiagnostic();
 
 
             customerCart =

@@ -169,21 +169,25 @@ $("foil").addEventListener("pointerdown",e=>{
 $("reveal").addEventListener("click",reveal);
 $("retry").addEventListener("click",reveal);
 $("copy").addEventListener("click",async()=>{if(!coupon)return;try{await navigator.clipboard.writeText(coupon.code);$("msg").textContent="Code copied. Apply it in your cart.";}catch(_){$("msg").textContent="Copy did not work — please note your code: "+coupon.code;}});
-// Popup sign-in can hang forever in mobile / in-app browsers (WhatsApp,
-// Instagram, Muse browser): the Google popup opens in another tab and can
-// never report back. Use same-tab redirect there; popup on desktop with a
-// timeout and a redirect fallback on the next tap. Same flow as Profile.
-const isMobileOrInApp=/Android|iPhone|iPad|iPod|Mobile|FBAN|FBAV|Instagram|WhatsApp|MicroMessenger|Line\//i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+// Real mobile browsers (Safari, Chrome) must use POPUP sign-in: site is on
+// github.io, Firebase authDomain is firebaseapp.com, so redirect state is
+// lost to cross-site storage partitioning in Safari (silent signed-out
+// return). Redirect only for in-app webviews (no "Safari/" token on iOS) or
+// a blocked popup. Same flow as Profile.
+const isInAppWebView=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|MicroMessenger|Line\/|Twitter|Snapchat|TikTok|musical_ly|Pinterest|LinkedInApp|; wv\)/i.test(navigator.userAgent)||(/iPhone|iPad|iPod/i.test(navigator.userAgent)&&!/Safari\//i.test(navigator.userAgent));
 let forceRedirectNext=false;
 async function ensurePersistence(){try{await setPersistence(auth,browserLocalPersistence);}catch(_){try{await setPersistence(auth,browserSessionPersistence);}catch(_){}}}
+// Persistence at page load, not in the click handler: awaiting before
+// signInWithPopup loses the tap gesture and Safari blocks the popup.
+const persistencePromise=ensurePersistence();
 function resetLoginButton(){const b=$("google-login");b.disabled=false;b.textContent="Continue with Google";}
-async function startRedirectSignIn(){try{sessionStorage.setItem("50m-signin-pending","1");}catch(_){}$("google-login").textContent="Redirecting to Google…";await signInWithRedirect(auth,provider);}
+async function startRedirectSignIn(){await persistencePromise;try{sessionStorage.setItem("50m-signin-pending","1");}catch(_){}$("google-login").textContent="Redirecting to Google…";await signInWithRedirect(auth,provider);}
 $("google-login").addEventListener("click",async()=>{
  const btn=$("google-login");btn.disabled=true;btn.textContent="Connecting to Google…";$("msg").textContent="";
  let redirecting=false;
  try{
-  await ensurePersistence();
-  if(isMobileOrInApp||forceRedirectNext){redirecting=true;await startRedirectSignIn();return;}
+  // No await before signInWithPopup: must run inside the tap gesture.
+  if(isInAppWebView||forceRedirectNext){redirecting=true;await startRedirectSignIn();return;}
   const popupPromise=signInWithPopup(auth,provider);popupPromise.catch(()=>{});
   await Promise.race([popupPromise,new Promise((_,reject)=>setTimeout(()=>reject(Object.assign(new Error("popup-timeout"),{code:"auth/popup-timeout"})),60000))]);
  }catch(e){
@@ -192,8 +196,8 @@ $("google-login").addEventListener("click",async()=>{
    try{redirecting=true;await startRedirectSignIn();return;}
    catch(re){redirecting=false;$("msg").textContent="Sign-in did not complete"+(re&&re.code?" ("+re.code+")":"")+". Please try again.";}
   }else if(e&&e.code==="auth/popup-timeout"){
-   forceRedirectNext=true;
-   $("msg").textContent="Sign-in is taking too long in this browser. Tap Continue with Google once more — it will open Google in this same tab and bring you back signed in.";
+   forceRedirectNext=false;
+   $("msg").textContent="Sign-in is taking too long. Please check the Google window/tab, then tap Continue with Google again. (auth/popup-timeout)";
   }else{
    $("msg").textContent="Sign-in did not complete"+(e&&e.code?" ("+e.code+")":"")+". Please try again.";
   }
@@ -206,7 +210,7 @@ onAuthStateChanged(auth,async u=>{
  if(!u){$("signin").classList.remove("hidden");$("game").classList.add("hidden");$("account").classList.add("hidden");
   redirectResultPromise.then(({result,error})=>{let pending=false;try{pending=sessionStorage.getItem("50m-signin-pending")==="1";}catch(_){}try{sessionStorage.removeItem("50m-signin-pending");}catch(_){}resetLoginButton();
    if(error)$("msg").textContent="Sign-in did not complete"+(error.code?" ("+error.code+")":"")+". Please try again.";
-   else if(pending&&!(result&&result.user)&&!auth.currentUser){forceRedirectNext=true;$("msg").textContent="Sign-in did not complete in this browser. Please tap Continue with Google again, or open this page in Safari/Chrome and sign in there.";}});
+   else if(pending&&!(result&&result.user)&&!auth.currentUser){forceRedirectNext=false;$("msg").textContent="Sign-in did not complete in this browser (auth/redirect-no-user). Please tap Continue with Google again"+(isInAppWebView?", or open this page in Safari/Chrome and sign in there.":".");}});
   return;}
  try{sessionStorage.removeItem("50m-signin-pending");}catch(_){}
  $("signin").classList.add("hidden");$("game").classList.remove("hidden");

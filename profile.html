@@ -459,21 +459,26 @@ function setAvatar(user) {
 }
 function friendlyError(error) {
   const code = error?.code || "";
-  if (code.includes("popup-closed-by-user")) return "Sign-in was cancelled. You can try again whenever you're ready.";
-  if (code.includes("unauthorized-domain")) return "This website domain is not authorised for Google sign-in in Firebase. Add this domain under Firebase Authentication settings.";
-  if (code.includes("network-request-failed")) return "A network error occurred. Check your connection and try again.";
-  if (code.includes("permission-denied")) return "Firebase denied this request. Please check your Firestore security rules.";
-  return error?.message || "Something went wrong. Please try again.";
+  const suffix = code ? ` (${code})` : "";
+  if (code.includes("popup-closed-by-user")) return "Sign-in was cancelled. You can try again whenever you're ready." + suffix;
+  if (code.includes("unauthorized-domain")) return "This website domain is not authorised for Google sign-in in Firebase. Add this domain under Firebase Authentication settings." + suffix;
+  if (code.includes("network-request-failed")) return "A network error occurred. Check your connection and try again." + suffix;
+  if (code.includes("permission-denied")) return "Firebase denied this request. Please check your Firestore security rules." + suffix;
+  const message = error?.message || "Something went wrong. Please try again.";
+  return code && !message.includes(code) ? message + suffix : message;
 }
 
-// Popup sign-in can hang forever in mobile / in-app browsers (WhatsApp,
-// Instagram, Muse browser): the Google popup opens in another tab and can
-// never report back, so the button stays on "Connecting to Google…".
-// Use same-tab redirect there; keep popup on desktop with a timeout and a
-// redirect fallback on the next tap.
-const isMobileOrInApp =
-  /Android|iPhone|iPad|iPod|Mobile|FBAN|FBAV|Instagram|WhatsApp|MicroMessenger|Line\//i.test(navigator.userAgent) ||
-  (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+// Real mobile browsers (Safari, Chrome) must use POPUP sign-in: this site is
+// on github.io while the Firebase authDomain is firebaseapp.com, so redirect
+// state is lost to cross-site storage partitioning in Safari and the user
+// returns silently signed out. Popup is the method that worked here before.
+// Same-tab redirect is only for in-app webviews (Instagram, Facebook,
+// WhatsApp, Line, etc.), where popups cannot report back, or if a popup is
+// actually blocked. An iOS webview UA has no "Safari/" token, unlike real
+// Safari/Chrome on iPhone/iPad.
+const isInAppWebView =
+  /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|MicroMessenger|Line\/|Twitter|Snapchat|TikTok|musical_ly|Pinterest|LinkedInApp|; wv\)/i.test(navigator.userAgent) ||
+  (/iPhone|iPad|iPod/i.test(navigator.userAgent) && !/Safari\//i.test(navigator.userAgent));
 let forceRedirectNext = false;
 
 async function ensurePersistence() {
@@ -482,11 +487,16 @@ async function ensurePersistence() {
     try { await setPersistence(auth, browserSessionPersistence); } catch (_) {}
   }
 }
+// Set persistence at page load, NOT inside the click handler: awaiting
+// anything before signInWithPopup loses the tap gesture and Safari blocks
+// the popup. The popup must open synchronously on tap.
+const persistencePromise = ensurePersistence();
 function resetLoginButton() {
   loginButton.disabled = false;
   loginButton.querySelector("span:last-child").textContent = "Continue with Google";
 }
 async function startRedirectSignIn() {
+  await persistencePromise;
   try { sessionStorage.setItem("50m-signin-pending", "1"); } catch (_) {}
   loginButton.querySelector("span:last-child").textContent = "Redirecting to Google…";
   await signInWithRedirect(auth, provider);
@@ -498,8 +508,9 @@ loginButton.addEventListener("click", async () => {
   loginButton.querySelector("span:last-child").textContent = "Connecting to Google…";
   let redirecting = false;
   try {
-    await ensurePersistence();
-    if (isMobileOrInApp || forceRedirectNext) {
+    // No await before signInWithPopup below: it must run inside the tap
+    // gesture or Safari/Chrome will block the popup.
+    if (isInAppWebView || forceRedirectNext) {
       redirecting = true;
       await startRedirectSignIn();
       return;
@@ -525,11 +536,12 @@ loginButton.addEventListener("click", async () => {
         showStatus($("login-status"), friendlyError(redirectError), "error");
       }
     } else if (error.code === "auth/popup-timeout") {
-      // Popup never reported back (common in in-app browsers). Next tap
-      // uses same-tab redirect instead of hanging again.
-      forceRedirectNext = true;
+      // Popup never reported back. Do NOT switch to redirect in a real
+      // browser (redirect state is lost cross-site in Safari); let the
+      // user tap again and retry the popup.
+      forceRedirectNext = false;
       showStatus($("login-status"),
-        "Sign-in is taking too long in this browser. Tap Continue with Google once more — it will open Google in this same tab and bring you back signed in.",
+        "Sign-in is taking too long. Please check the Google window/tab, then tap Continue with Google again. (auth/popup-timeout)",
         "error");
     } else {
       showStatus($("login-status"), friendlyError(error), "error");
@@ -707,9 +719,12 @@ onAuthStateChanged(auth, async (user) => {
       if (error) {
         showStatus($("login-status"), friendlyError(error), "error");
       } else if (pending && !result?.user && !auth.currentUser) {
-        forceRedirectNext = true;
+        // Returned from redirect still signed out (cross-site storage
+        // partitioning). Next tap must use popup, not redirect again.
+        forceRedirectNext = false;
         showStatus($("login-status"),
-          "Sign-in did not complete in this browser. Please tap Continue with Google again, or open this page in Safari/Chrome and sign in there.",
+          "Sign-in did not complete in this browser (auth/redirect-no-user). Please tap Continue with Google again" +
+          (isInAppWebView ? ", or open this page in Safari/Chrome and sign in there." : "."),
           "error");
       }
     });
