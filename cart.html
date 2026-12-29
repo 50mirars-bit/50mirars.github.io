@@ -5142,9 +5142,10 @@ window.applyCoupon = async function () {
     couponMessage.innerText="Checking your code…"; couponMessage.style.color="#777";
     let c;
     try {
-        const snap = await getDoc(doc(db,"customers",currentUser.uid,"coupons",code));
-        if (!snap.exists()) return fail("This code is not applicable to your account.");
-        c = snap.data();
+        const snap = await getDoc(doc(db,"customers",currentUser.uid));
+        const d = snap.exists() ? snap.data() : {};
+        if (!d.couponCode || d.couponCode !== code) return fail("This code is not applicable to your account.");
+        c = {code:d.couponCode,type:d.couponType,percent:d.couponPercent,label:d.couponLabel,note:d.couponNote||"",status:d.couponStatus,expiresAt:d.couponExpiresAt};
     } catch(e){ console.error(e); return fail("Could not check this code. Please try again."); }
     if (c.status === "used") return fail("This code has already been used and is no longer valid.");
     if (c.status !== "active" || !c.expiresAt || Date.now() > c.expiresAt) return fail("This code has expired.");
