@@ -1467,8 +1467,7 @@ function loadYourOrder(){
         ) || 0;
 
 
-    let discount = 0;
-    localStorage.removeItem("orderDiscount");
+    let discount = parseFloat(localStorage.getItem("orderDiscount")) || 0;
 
 
     let total =
@@ -1567,7 +1566,7 @@ function loadYourOrder(){
         subtotal.toLocaleString("en-IN");
 
 
-    if(discountElement) discountElement.innerText = "₹0";
+    if(discountElement) discountElement.innerText = "₹" + discount.toLocaleString("en-IN");
 
 
     totalElement.innerText =

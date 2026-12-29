@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coupons & Codes | 50 Mirars</title>
+<meta name="description" content="Scratch & Win at 50 Mirars. Sign in with Google and scratch to reveal your reward.">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HXESQZER5L"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-HXESQZER5L');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:Inter,sans-serif;background:#0b0b0d;color:#fff;min-height:100vh}
+a{color:inherit;text-decoration:none}.top{display:flex;justify-content:space-between;align-items:center;padding:20px 6vw}
+.logo{font-family:"Cormorant Garamond",serif;font-size:30px;letter-spacing:4px}.logo span{color:#c9a24d}
+.nav a{margin-left:22px;font-size:14px;letter-spacing:1px}.wrap{max-width:760px;margin:0 auto;padding:24px 20px 70px;text-align:center}
+.eyebrow{color:#c9a24d;letter-spacing:5px;font-size:12px;font-weight:700}h1{font-family:"Cormorant Garamond",serif;font-size:clamp(48px,11vw,84px);line-height:1;margin:14px 0}
+h1 em{color:#e8c877;font-style:normal}.sub{color:#d8d2c4;max-width:540px;margin:0 auto 28px;line-height:1.7}
+.card{background:linear-gradient(160deg,#1a1710,#111);border:1px solid rgba(201,162,77,.55);border-radius:26px;padding:30px 22px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.gbtn{background:#fff;color:#111;border:0;border-radius:999px;padding:15px 26px;font:700 16px Inter;cursor:pointer}
+.gbtn:disabled{opacity:.6}.account{color:#e8c877;font-size:14px;margin-bottom:16px;word-break:break-all}
+.stage{position:relative;width:min(520px,100%);aspect-ratio:4/3;margin:8px auto;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#2b2110,#141414 70%);border:1px solid rgba(201,162,77,.7)}
+.prize{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:10px}
+.prize .big{font-family:"Cormorant Garamond",serif;font-size:clamp(34px,8vw,54px);color:#f2d48c;line-height:1.05}
+.code{font-size:clamp(20px,5vw,28px);font-weight:800;letter-spacing:2px;background:#000;border:1px dashed #c9a24d;border-radius:14px;padding:12px 18px}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+.hidden{display:none!important}.msg{min-height:24px;margin-top:16px;color:#e8c877;font-size:14px;line-height:1.6}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.btn{border:1px solid #c9a24d;background:#c9a24d;color:#111;border-radius:999px;padding:13px 24px;font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;color:#f2d48c}.rules{color:#aaa294;font-size:13px;line-height:1.8;margin-top:26px}
+@media(max-width:560px){.nav a{margin-left:12px;font-size:12px}.logo{font-size:22px}}
+</style></head><body>
+<header class="top"><a class="logo" href="index.html">50 <span>MIRARS</span></a>
+<nav class="nav"><a href="watches.html">Watches</a><a href="sunglasses.html">Sunglasses</a><a href="profile.html">Profile</a><a href="cart.html">Cart</a></nav></header>
+<main class="wrap">
+<p class="eyebrow">A LITTLE SOMETHING EXTRA</p>
+<h1>Scratch <em>&amp; Win</em></h1>
+<p class="sub">Sign in with your Google account, scratch the golden card, and reveal your reward. Your coupon is saved to your account — ready when you are.</p>
+<section class="card">
+<p class="account hidden" id="account"></p>
+<div id="signin"><button class="gbtn" id="google-login">Continue with Google</button></div>
+<div id="game" class="hidden">
+<div class="stage" id="stage">
+<div class="prize" id="prize"><div class="big" id="prize-title">Your reward awaits</div><div class="code hidden" id="prize-code"></div><div id="prize-note"></div></div>
+<canvas id="foil" width="1040" height="780"></canvas>
+</div>
+<div class="actions hidden" id="actions"><button class="btn" id="copy">Copy Code</button><a class="btn ghost" href="cart.html">Go to Cart</a></div>
+</div>
+<p class="msg" id="msg"></p>
+<p class="rules">One active coupon per account · Valid for 45 days from the day you win · One-time use on your account only · Apply your code in the cart</p>
+</section></main>
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyD5oZFRZUDnmb2d1_juGTeWAbQcy3gcyjc",
+  authDomain: "mirars-project.firebaseapp.com",
+  projectId: "mirars-project",
+  storageBucket: "mirars-project.firebasestorage.app",
+  messagingSenderId: "947955901957",
+  appId: "1:947955901957:web:67bb04627f25bf2a419e6c",
+  measurementId: "G-HXESQZER5L"
+};
+const app=getApps().length?getApp():initializeApp(firebaseConfig);
+const auth=getAuth(app), db=getFirestore(app), provider=new GoogleAuthProvider();
+provider.setCustomParameters({prompt:"select_account"});
+const $=id=>document.getElementById(id);
+const REWARDS=[
+ {type:"percent5",percent:5,weight:40,label:"5% OFF on MRP"},
+ {type:"percent10",percent:10,weight:28,label:"10% OFF on MRP"},
+ {type:"percent15",percent:15,weight:14,label:"15% OFF on MRP"},
+ {type:"bogo_sunglasses",percent:0,weight:8,label:"Buy 1 Sunglasses, Get 1 FREE",note:"Your free sunglasses will be chosen by 50 Mirars."},
+ {type:"percent20_2plus",percent:20,weight:6,label:"20% OFF on 2 or more products",note:"On MRP, when you buy 2 or more products."},
+ {type:"percent20",percent:20,weight:4,label:"20% OFF on MRP"}];
+let user=null, coupon=null, creating=false, revealed=false;
+function pick(){let r=Math.random()*100;for(const x of REWARDS){if((r-=x.weight)<0)return x;}return REWARDS[0];}
+function makeCode(type){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";const a=new Uint32Array(8);crypto.getRandomValues(a);for(const n of a)s+=chars[n%chars.length];return "50M-"+s;}
+function fmtDate(ms){return new Date(ms).toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});}
+function showCoupon(c){
+ coupon=c;revealed=true;
+ $("prize-title").textContent=c.label;
+ $("prize-code").textContent=c.code;$("prize-code").classList.remove("hidden");
+ $("prize-note").textContent=(c.note?c.note+" ":"")+"Valid till "+fmtDate(c.expiresAt)+" · One-time use on your account.";
+ $("foil").classList.add("hidden");$("actions").classList.remove("hidden");
+}
+function drawFoil(){
+ const cv=$("foil"),ctx=cv.getContext("2d");
+ const g=ctx.createLinearGradient(0,0,cv.width,cv.height);
+ g.addColorStop(0,"#8a6a24");g.addColorStop(.45,"#e8c877");g.addColorStop(.6,"#b98f35");g.addColorStop(1,"#6f5429");
+ ctx.globalCompositeOperation="source-over";ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
+ ctx.fillStyle="rgba(0,0,0,.75)";ctx.textAlign="center";
+ ctx.font="700 64px Georgia";ctx.fillText("50 MIRARS",cv.width/2,cv.height/2-40);
+ ctx.font="600 44px Inter, sans-serif";ctx.fillText("SCRATCH HERE",cv.width/2,cv.height/2+40);
+ ctx.font="400 30px Inter, sans-serif";ctx.fillText("Reveal your reward",cv.width/2,cv.height/2+100);
+}
+async function ensureCoupon(){
+ if(coupon||creating||!user)return;creating=true;
+ try{
+  const reward=pick();let code=makeCode(reward.type);
+  while((await getDoc(doc(db,"customers",user.uid,"coupons",code))).exists())code=makeCode(reward.type);
+  const now=Date.now();
+  const data={code,type:reward.type,percent:reward.percent,label:reward.label,note:reward.note||"",
+   uid:user.uid,email:user.email||"",status:"active",createdAt:serverTimestamp(),
+   createdAtMs:now,expiresAt:now+45*24*60*60*1000,usedAt:null,orderId:null};
+  await setDoc(doc(db,"customers",user.uid,"coupons",code),data);
+  coupon=data;
+ }catch(e){$("msg").textContent="Could not create your coupon. Please check your connection and scratch again.";console.error(e);}
+ creating=false;
+}
+function scratch(e){
+ if(revealed)return;
+ ensureCoupon();
+ const cv=$("foil"),r=cv.getBoundingClientRect(),ctx=cv.getContext("2d");
+ const x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;
+ ctx.globalCompositeOperation="destination-out";ctx.beginPath();ctx.arc(x,y,70,0,Math.PI*2);ctx.fill();
+ // reveal after enough scratched (sample centre band)
+ const img=ctx.getImageData(0,0,cv.width,cv.height).data;let clear=0,total=0;
+ for(let i=3;i<img.length;i+=400){total++;if(img[i]===0)clear++;}
+ if(clear/total>0.42&&coupon)showCoupon(coupon);
+ else if(clear/total>0.42&&!coupon)setTimeout(()=>{if(coupon)showCoupon(coupon);},600);
+}
+$("foil").addEventListener("pointerdown",e=>{scratch(e);const mv=ev=>scratch(ev);const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);};addEventListener("pointermove",mv);addEventListener("pointerup",up);});
+$("copy").addEventListener("click",async()=>{if(coupon){await navigator.clipboard.writeText(coupon.code);$("msg").textContent="Code copied. Apply it in your cart.";}});
+$("google-login").addEventListener("click",async()=>{
+ $("google-login").disabled=true;
+ try{await signInWithPopup(auth,provider);}
+ catch(e){if(e.code==="auth/popup-blocked")await signInWithRedirect(auth,provider);
+  else $("msg").textContent="Sign-in was cancelled. You can try again whenever you're ready.";}
+ $("google-login").disabled=false;
+});
+getRedirectResult(auth).catch(()=>{});
+onAuthStateChanged(auth,async u=>{
+ user=u;
+ if(!u){$("signin").classList.remove("hidden");$("game").classList.add("hidden");$("account").classList.add("hidden");return;}
+ $("signin").classList.add("hidden");$("game").classList.remove("hidden");
+ $("account").textContent="Signed in as "+(u.email||"");$("account").classList.remove("hidden");
+ try{
+  await setDoc(doc(db,"customers",u.uid),{name:u.displayName||"",email:u.email||"",photoURL:u.photoURL||""},{merge:true});
+  const snap=await getDocs(collection(db,"customers",u.uid,"coupons"));
+  const now=Date.now();let active=null;
+  snap.forEach(d=>{const c=d.data();if(c.status==="active"&&c.expiresAt>now&&(!active||c.createdAtMs>active.createdAtMs))active=c;});
+  if(active){showCoupon(active);$("msg").textContent="You already have an active coupon saved to your account.";}
+  else drawFoil();
+ }catch(e){drawFoil();console.error(e);}
+});
+</script></body></html>

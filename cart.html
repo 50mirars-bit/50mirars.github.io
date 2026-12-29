@@ -2814,7 +2814,7 @@ a{
                     </h3>
 
                     <p class="coupon-subheading">
-                        Enter your private offer code
+                        Enter your code — or <a href="coupons.html" style="text-decoration:underline">Scratch &amp; Win one</a>
                     </p>
 
                 </div>
@@ -4152,47 +4152,17 @@ function updateSummary(){
         calculateSubtotal();
 
     
-    // AUTOMATICALLY REMOVE INELIGIBLE OR RETIRED COUPONS
-    const activeCoupon =
-        (localStorage.getItem(getCouponStorageKey()) || "")
-            .toUpperCase();
-
-    if (
-        activeCoupon === "FESTIVAL20OFF" &&
-        customerCart.length < 2
-    ) {
+    // Remove applied coupon if cart no longer meets its condition
+    const appliedType = localStorage.getItem("appliedCouponType") || "";
+    const totalQty = customerCart.reduce((t,i)=>t+Number(i.quantity||1),0);
+    const hasSunglasses = customerCart.some(i=>String(i.category||i.type||"").toLowerCase().includes("sunglass"));
+    if ((appliedType==="percent20_2plus" && totalQty<2) || (appliedType==="bogo_sunglasses" && !hasSunglasses)) {
         localStorage.removeItem(getCouponStorageKey());
         localStorage.removeItem(getDiscountStorageKey());
-
-        if (couponCodeInput) {
-            couponCodeInput.value = "";
-        }
-
-        if (couponMessage) {
-            couponMessage.innerText =
-                "FESTIVAL20OFF was removed because your cart needs at least 2 different products.";
-
-            couponMessage.style.color = "#b63d32";
-        }
+        localStorage.removeItem("appliedCouponType");
+        if (couponCodeInput) couponCodeInput.value="";
+        if (couponMessage) { couponMessage.innerText="Your coupon was removed because this cart does not meet its condition."; couponMessage.style.color="#b63d32"; }
     }
-
-    // Remove any previously stored BIRTH1 coupon
-    if (activeCoupon === "BIRTH1") {
-        localStorage.removeItem(getCouponStorageKey());
-        localStorage.removeItem(getDiscountStorageKey());
-
-        if (couponCodeInput) {
-            couponCodeInput.value = "";
-        }
-
-        if (couponMessage) {
-            couponMessage.innerText =
-                "BIRTH1 is no longer available. Please choose a current offer.";
-
-            couponMessage.style.color = "#b63d32";
-        }
-    }
-
 
     const savedDiscount =
         parseFloat(
@@ -5162,78 +5132,44 @@ function(
 ========================================================= */
 
 
-window.applyCoupon = function () {
+window.applyCoupon = async function () {
     const code = couponCodeInput.value.trim().toUpperCase();
     const subtotal = calculateSubtotal();
-
-    if (subtotal <= 0 || customerCart.length === 0) {
-        couponMessage.innerText = "Your collection is empty.";
-        couponMessage.style.color = "#b63d32";
-        return;
-    }
-
-    if (!code) {
-        couponMessage.innerText = "Please enter a coupon code.";
-        couponMessage.style.color = "#b63d32";
-        return;
-    }
-
-    let discount = 0;
-
-    // 10OFF10: 10% off all products
-    if (code === "10OFF10") {
-        discount = subtotal * 0.10;
-    }
-
-    // FESTIVAL20OFF: 20% off when 2+ different products are in the cart
-    else if (code === "FESTIVAL20OFF") {
-        if (customerCart.length < 2) {
-            localStorage.removeItem(getDiscountStorageKey());
-            localStorage.removeItem(getCouponStorageKey());
-
-            couponMessage.innerText =
-                "FESTIVAL20OFF requires at least 2 different products in your cart.";
-
-            couponMessage.style.color = "#b63d32";
-            updateSummary();
-            return;
-        }
-
-        discount = subtotal * 0.20;
-    }
-
-    // BIRTH1 and all other unrecognised codes are no longer accepted
-    else {
-        localStorage.removeItem(getDiscountStorageKey());
-        localStorage.removeItem(getCouponStorageKey());
-
-        couponMessage.innerText =
-            code === "BIRTH1"
-                ? "BIRTH1 has expired. Please use an available festival offer."
-                : "Invalid coupon code. Please check and try again.";
-
-        couponMessage.style.color = "#b63d32";
-        updateSummary();
-        return;
-    }
-
-    // Save the selected coupon and its discount
-    localStorage.setItem(
-        getDiscountStorageKey(),
-        String(discount)
-    );
-
-    localStorage.setItem(
-        getCouponStorageKey(),
-        code
-    );
-
+    const fail = (m)=>{ localStorage.removeItem(getDiscountStorageKey()); localStorage.removeItem(getCouponStorageKey()); localStorage.removeItem("appliedCouponType"); couponMessage.innerText=m; couponMessage.style.color="#b63d32"; updateSummary(); };
+    if (subtotal <= 0 || customerCart.length === 0) { couponMessage.innerText="Your collection is empty."; couponMessage.style.color="#b63d32"; return; }
+    if (!code) { couponMessage.innerText="Please enter a coupon code."; couponMessage.style.color="#b63d32"; return; }
+    if (!currentUser) { couponMessage.innerText="Please sign in with Google first — coupons work only on the account that won them. Tap Profile to sign in."; couponMessage.style.color="#b63d32"; return; }
+    couponMessage.innerText="Checking your code…"; couponMessage.style.color="#777";
+    let c;
+    try {
+        const snap = await getDoc(doc(db,"customers",currentUser.uid,"coupons",code));
+        if (!snap.exists()) return fail("This code is not applicable to your account.");
+        c = snap.data();
+    } catch(e){ console.error(e); return fail("Could not check this code. Please try again."); }
+    if (c.status === "used") return fail("This code has already been used and is no longer valid.");
+    if (c.status !== "active" || !c.expiresAt || Date.now() > c.expiresAt) return fail("This code has expired.");
+    const totalQty = customerCart.reduce((t,i)=>t+Number(i.quantity||1),0);
+    const sunglasses = customerCart.filter(i=>String(i.category||i.type||"").toLowerCase().includes("sunglass"));
+    let discount = 0, note = "";
+    if (c.type === "bogo_sunglasses") {
+        if (sunglasses.length === 0) return fail("This coupon needs at least 1 sunglasses in your cart.");
+        const units = [];
+        sunglasses.forEach(i=>{ const price=parseFloat(String(i.price||"0").replace(/[^0-9.]/g,""))||0; for(let q=0;q<Number(i.quantity||1);q++) units.push(price); });
+        discount = units.length >= 2 ? Math.min(...units) : 0;
+        note = units.length >= 2 ? "Your free sunglasses is applied." : "Your free sunglasses (chosen by 50 Mirars) will be added to your order.";
+    } else if (c.type === "percent20_2plus") {
+        if (totalQty < 2) return fail("This coupon needs 2 or more products in your cart.");
+        discount = Math.round(subtotal * 0.20);
+    } else if (c.percent) {
+        discount = Math.round(subtotal * Number(c.percent) / 100);
+    } else return fail("This code is not applicable to your account.");
+    localStorage.setItem(getDiscountStorageKey(), String(discount));
+    localStorage.setItem(getCouponStorageKey(), code);
+    localStorage.setItem("appliedCouponCode", code);
+    localStorage.setItem("appliedCouponType", c.type);
+    localStorage.setItem("appliedCouponLabel", c.label || "");
     updateSummary();
-
-    couponMessage.innerText =
-        code + " applied successfully! You saved ₹" +
-        discount.toLocaleString("en-IN");
-
+    couponMessage.innerText = code + " applied successfully!" + (discount>0 ? " You saved ₹"+discount.toLocaleString("en-IN") : "") + (note ? " "+note : "");
     couponMessage.style.color = "#8e6c28";
 };
 
@@ -5253,7 +5189,9 @@ function(){
     localStorage.removeItem(
         getCouponStorageKey()
     );
-
+    localStorage.removeItem("appliedCouponCode");
+    localStorage.removeItem("appliedCouponType");
+    localStorage.removeItem("appliedCouponLabel");
 
     couponCodeInput.value = "";
 

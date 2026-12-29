@@ -1896,8 +1896,7 @@ function loadOrder() {
     }
 
 
-    let discount = 0;
-    localStorage.removeItem("orderDiscount");
+    let discount = parseFloat(localStorage.getItem("orderDiscount")) || 0;
 
 
     setSummary(
@@ -1934,7 +1933,7 @@ function setSummary(
 
 
     const discountElement = document.getElementById("discount");
-    if(discountElement) discountElement.innerText = "₹0";
+    if(discountElement) discountElement.innerText = "₹" + discount.toLocaleString("en-IN");
 
 
     document.getElementById(
@@ -2172,8 +2171,10 @@ async function sendOrderToGoogleSheet(
 
     formData.append(
         "products",
-        productNames
+        productNames + (orderData.couponCode ? " | COUPON " + orderData.couponCode + " (" + (orderData.couponLabel || orderData.couponType) + ")" : "")
     );
+
+    formData.append("couponCode", orderData.couponCode || "");
 
 
     formData.append(
@@ -2381,8 +2382,7 @@ async function submitPayment() {
     }
 
 
-    let discount = 0;
-    localStorage.removeItem("orderDiscount");
+    let discount = parseFloat(localStorage.getItem("orderDiscount")) || 0;
 
 
     const total =
@@ -2459,7 +2459,16 @@ async function submitPayment() {
             transactionId,
 
         paymentStatus:
-            paymentStatus
+            paymentStatus,
+
+        couponCode:
+            localStorage.getItem("appliedCouponCode") || "",
+
+        couponType:
+            localStorage.getItem("appliedCouponType") || "",
+
+        couponLabel:
+            localStorage.getItem("appliedCouponLabel") || ""
 
     };
 
@@ -2528,6 +2537,10 @@ async function submitPayment() {
         await sendOrderToGoogleSheet(
             orderData
         );
+
+        if (orderData.couponCode && window.markCouponUsed) {
+            await window.markCouponUsed(orderData.couponCode, orderId);
+        }
 
 
         /* =============================================
@@ -2722,6 +2735,34 @@ document.querySelectorAll('video[controls]').forEach(function(v){if(!v.hasAttrib
   vids.forEach(function(v){io.observe(v);});
  }else{vids.slice(0,16).forEach(function(v){queue.push(v);});next();}
 })();
-</script></body>
+</script>
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyD5oZFRZUDnmb2d1_juGTeWAbQcy3gcyjc",
+  authDomain: "mirars-project.firebaseapp.com",
+  projectId: "mirars-project",
+  storageBucket: "mirars-project.firebasestorage.app",
+  messagingSenderId: "947955901957",
+  appId: "1:947955901957:web:67bb04627f25bf2a419e6c",
+  measurementId: "G-HXESQZER5L"
+};
+const app=getApps().length?getApp():initializeApp(firebaseConfig);
+const auth=getAuth(app), db=getFirestore(app);
+let currentUser=null;
+const authReady=new Promise(res=>{const un=onAuthStateChanged(auth,u=>{currentUser=u;un();res(u);});});
+window.markCouponUsed=async function(code,orderId){
+  const u=currentUser||await authReady;
+  if(!u||!code)return false;
+  try{
+    await updateDoc(doc(db,"customers",u.uid,"coupons",code),{status:"used",usedAt:serverTimestamp(),usedAtMs:Date.now(),orderId:orderId||null});
+    localStorage.removeItem("appliedCouponCode");localStorage.removeItem("appliedCouponType");localStorage.removeItem("appliedCouponLabel");
+    return true;
+  }catch(e){console.error("Coupon mark-used failed",e);return false;}
+};
+</script>
+</body>
 
 </html>
