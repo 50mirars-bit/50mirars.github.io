@@ -674,6 +674,76 @@ padding:16px 26px;
 }
 
 /* =========================================================
+   COUPON BRIDGE — BUTTON AT THE HERO / IVORY TRANSITION
+========================================================= */
+
+.coupon-bridge{
+    position:relative;
+    z-index:20;
+    height:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.coupon-bridge-btn{
+    position:relative;
+    transform:translateY(-50%);
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    min-height:58px;
+    padding:0 32px;
+    border:1px solid #C9A24D;
+    border-radius:999px;
+    background:linear-gradient(145deg,#1b1b1b,#090909);
+    color:#F2D48C;
+    box-shadow:0 12px 32px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.08);
+    font-size:14px;
+    font-weight:600;
+    letter-spacing:1.2px;
+    text-transform:uppercase;
+    transition:background .3s ease,color .3s ease,box-shadow .3s ease,transform .3s ease;
+    white-space:nowrap;
+}
+
+.coupon-bridge-btn:hover{
+    background:linear-gradient(145deg,#E8D09A,#C9A24D);
+    color:#111;
+    box-shadow:0 16px 38px rgba(0,0,0,.2);
+    transform:translateY(-54%);
+}
+
+.coupon-bridge-btn:focus-visible{
+    outline:3px solid rgba(201,162,77,.45);
+    outline-offset:4px;
+}
+
+.coupon-bridge-icon{
+    width:19px;
+    height:19px;
+    flex:0 0 auto;
+    stroke:currentColor;
+    fill:none;
+    stroke-width:1.7;
+}
+
+@media(max-width:768px){
+    .coupon-bridge-btn{
+        min-height:52px;
+        padding:0 23px;
+        gap:9px;
+        font-size:12px;
+        letter-spacing:.9px;
+    }
+    .coupon-bridge-icon{
+        width:17px;
+        height:17px;
+    }
+}
+
+/* =========================================================
    ROYAL INTRODUCTION
 ========================================================= */
 
@@ -3895,11 +3965,6 @@ Explore the Collection →
 
 </a>
 
-<a href="coupons.html" class="hero-btn" style="margin-left:12px;background:transparent;color:#F2D48C;border:1px solid #C9A24D">
-
-Coupons &amp; Codes
-
-</a>
 
 </div>
 
@@ -3916,6 +3981,21 @@ SCROLL
 </div>
 
 </section>
+
+<!-- =========================================================
+     COUPON BUTTON — BETWEEN HERO AND ROYAL INTRODUCTION
+========================================================= -->
+
+<div class="coupon-bridge">
+    <a href="coupons.html" class="coupon-bridge-btn" aria-label="View available coupon codes">
+        <svg class="coupon-bridge-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 8.5a2.5 2.5 0 0 0 0 5v3A1.5 1.5 0 0 0 4.5 18h15a1.5 1.5 0 0 0 1.5-1.5v-3a2.5 2.5 0 0 1 0-5v-3A1.5 1.5 0 0 0 19.5 4h-15A1.5 1.5 0 0 0 3 5.5z"/>
+            <path d="M9 4v2m0 3v2m0 3v2m0 2v2" stroke-dasharray="1.5 1.5"/>
+        </svg>
+        Coupons &amp; Codes
+        <span aria-hidden="true">→</span>
+    </a>
+</div>
 
 <!-- =========================================================
      ROYAL INTRODUCTION
